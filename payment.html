@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complete Payment - Bite A Fruit</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body class="bg-gradient-to-r from-green-100 to-orange-100 min-h-screen flex items-center justify-center p-6">
+    <div class="bg-white rounded-3xl shadow-xl p-8 w-full max-w-md text-center">
+        <h1 class="text-3xl font-extrabold text-green-700 mb-3">
+            Complete Payment
+        </h1>
+
+        <p class="text-gray-600 mb-6">
+            Pay Rs. {{ amount_rupees }} securely with Razorpay.
+        </p>
+
+        <button
+            id="pay-button"
+            class="bg-green-600 hover:bg-green-700 text-white py-3 rounded-xl w-full font-bold"
+        >
+            Pay Now
+        </button>
+
+        <a href="/checkout" class="block mt-5 text-sm text-gray-600 hover:text-green-700">
+            Back to cart
+        </a>
+    </div>
+
+    <form id="payment-form" action="/payment-success" method="post" class="hidden">
+        <input type="hidden" name="razorpay_order_id" id="razorpay_order_id">
+        <input type="hidden" name="razorpay_payment_id" id="razorpay_payment_id">
+        <input type="hidden" name="razorpay_signature" id="razorpay_signature">
+    </form>
+
+    <script>
+        const options = {
+            key: "{{ key_id }}",
+            amount: "{{ amount }}",
+            currency: "INR",
+            name: "Bite A Fruit",
+            description: "Fruit bowl order",
+            order_id: "{{ order_id }}",
+            prefill: {
+                name: "{{ name }}",
+                contact: "{{ mobile }}"
+            },
+            theme: {
+                color: "#16a34a"
+            },
+            handler: function (response) {
+                document.getElementById("razorpay_order_id").value = response.razorpay_order_id;
+                document.getElementById("razorpay_payment_id").value = response.razorpay_payment_id;
+                document.getElementById("razorpay_signature").value = response.razorpay_signature;
+                document.getElementById("payment-form").submit();
+            }
+        };
+
+        const payment = new Razorpay(options);
+
+        document.getElementById("pay-button").addEventListener("click", function () {
+            payment.open();
+        });
+
+        window.addEventListener("load", function () {
+            payment.open();
+        });
+    </script>
+</body>
+</html>

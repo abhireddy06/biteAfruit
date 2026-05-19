@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - Bite A Fruit</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gradient-to-r from-green-100 to-orange-100 min-h-screen p-6">
+    <main class="max-w-6xl mx-auto">
+        <header class="mb-8">
+            <a href="/shop" class="text-green-700 font-bold">Back to items</a>
+            <h1 class="text-4xl font-extrabold text-green-700 mt-4">
+                Checkout
+            </h1>
+            <p class="text-gray-700 mt-2">
+                Review your cart, add delivery details, then continue to payment.
+            </p>
+        </header>
+
+        {% if delivery_error %}
+        <div class="bg-red-100 border border-red-300 text-red-700 p-4 rounded-xl mb-6 font-bold">
+            {{ delivery_error }}
+        </div>
+        {% endif %}
+
+        {% if payment_error %}
+        <div class="bg-red-100 border border-red-300 text-red-700 p-4 rounded-xl mb-6 font-bold">
+            {{ payment_error }}
+        </div>
+        {% endif %}
+
+        <div class="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-8 items-start">
+            <section class="bg-white p-6 rounded-2xl shadow-xl">
+                <div class="flex items-center justify-between gap-4 mb-6">
+                    <div>
+                        <p class="text-sm font-bold text-green-700">Step 1</p>
+                        <h2 class="text-2xl font-bold">Cart Details</h2>
+                    </div>
+                    <a href="/shop" class="border border-green-200 text-green-700 px-4 py-2 rounded-xl font-bold">
+                        Add More
+                    </a>
+                </div>
+
+                {% if cart %}
+                    <div class="space-y-3">
+                        {% for item in cart %}
+                        <div class="border border-gray-200 p-4 rounded-xl flex justify-between gap-4">
+                            <div>
+                                <p class="font-bold">{{ item.name }}</p>
+                                <p class="text-sm text-gray-600">{{ item.plan }}</p>
+                                <p class="text-sm text-gray-600">Qty: {{ item.quantity }} x Rs. {{ item.price }}</p>
+                            </div>
+
+                            <div class="text-right">
+                                <p class="font-bold text-green-700 mb-3">
+                                    Rs. {{ item.price * item.quantity }}
+                                </p>
+                                <form action="/remove-item" method="post">
+                                    <input type="hidden" name="index" value="{{ loop.index0 }}">
+                                    <button class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-xl text-sm font-bold">
+                                        Remove
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="border-t mt-6 pt-5 flex justify-between items-center">
+                        <span class="text-xl font-bold">Total</span>
+                        <span class="text-3xl font-extrabold text-green-700">Rs. {{ total }}</span>
+                    </div>
+                {% else %}
+                    <div class="text-center py-12">
+                        <p class="text-gray-600 mb-5">Your cart is empty.</p>
+                        <a href="/shop" class="bg-green-600 hover:bg-green-700 text-white px-5 py-3 rounded-xl font-bold">
+                            Choose Items
+                        </a>
+                    </div>
+                {% endif %}
+            </section>
+
+            <aside class="bg-white p-6 rounded-2xl shadow-xl">
+                <div class="mb-5">
+                    <p class="text-sm font-bold text-green-700">Step 2</p>
+                    <h2 class="text-2xl font-bold">Delivery Details</h2>
+                </div>
+
+                <form action="/place-order" method="post" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-1">Name</label>
+                        <input
+                            type="text"
+                            name="name"
+                            value="{{ username }}"
+                            placeholder="Enter full name"
+                            class="border p-3 rounded-xl w-full"
+                            required
+                        >
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-1">Mobile Number</label>
+                        <input
+                            type="tel"
+                            name="mobile"
+                            value="{{ mobile }}"
+                            placeholder="Enter mobile number"
+                            class="border p-3 rounded-xl w-full"
+                            required
+                        >
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-1">Address</label>
+                        <textarea
+                            name="address"
+                            rows="3"
+                            placeholder="House no, street, area, landmark"
+                            class="border p-3 rounded-xl w-full resize-none"
+                            required
+                        ></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-1">Google Maps Location</label>
+                        <input
+                            type="text"
+                            id="maps_link"
+                            name="maps_link"
+                            placeholder="Click Get Location"
+                            class="border p-3 rounded-xl w-full bg-gray-50"
+                            readonly
+                        >
+                    </div>
+
+                    <input type="hidden" id="latitude" name="latitude" required>
+                    <input type="hidden" id="longitude" name="longitude" required>
+
+                    <div id="delivery_status" class="hidden p-3 rounded-xl font-bold text-sm"></div>
+
+                    <button
+                        type="button"
+                        onclick="getLocation()"
+                        class="bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-xl font-bold w-full"
+                    >
+                        Get My Location
+                    </button>
+
+                    <div class="pt-3 border-t">
+                        <p class="text-sm font-bold text-green-700 mb-3">Step 3</p>
+                        <button
+                            type="submit"
+                            id="payment_button"
+                            disabled
+                            class="bg-gray-400 cursor-not-allowed text-white p-3 rounded-xl font-bold w-full"
+                        >
+                            Proceed To Payment
+                        </button>
+                    </div>
+
+                    <a
+                        href="https://wa.me/917075998325?text=Hi, I want to order fruit bowls"
+                        target="_blank"
+                        class="block bg-green-500 hover:bg-green-600 text-white p-3 rounded-xl text-center font-bold"
+                    >
+                        WhatsApp Order
+                    </a>
+                </form>
+            </aside>
+        </div>
+    </main>
+
+    <script>
+        const storeLatitude = {{ store_latitude }};
+        const storeLongitude = {{ store_longitude }};
+        const deliveryRadiusKm = {{ delivery_radius_km }};
+
+        function calculateDistanceKm(lat1, lon1, lat2, lon2) {
+            const earthRadiusKm = 6371;
+            const latDelta = (lat2 - lat1) * Math.PI / 180;
+            const lonDelta = (lon2 - lon1) * Math.PI / 180;
+            const lat1Rad = lat1 * Math.PI / 180;
+            const lat2Rad = lat2 * Math.PI / 180;
+
+            const haversine =
+                Math.sin(latDelta / 2) * Math.sin(latDelta / 2) +
+                Math.cos(lat1Rad) * Math.cos(lat2Rad) *
+                Math.sin(lonDelta / 2) * Math.sin(lonDelta / 2);
+
+            return earthRadiusKm * 2 * Math.atan2(Math.sqrt(haversine), Math.sqrt(1 - haversine));
+        }
+
+        function getLocation() {
+            if (!navigator.geolocation) {
+                alert("Location is not supported in this browser.");
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(function(position) {
+                const lat = position.coords.latitude;
+                const lon = position.coords.longitude;
+                const distanceKm = calculateDistanceKm(storeLatitude, storeLongitude, lat, lon);
+                const mapsLink = `https://www.google.com/maps?q=${lat},${lon}`;
+
+                document.getElementById("maps_link").value = mapsLink;
+                document.getElementById("latitude").value = lat;
+                document.getElementById("longitude").value = lon;
+
+                const status = document.getElementById("delivery_status");
+                const paymentButton = document.getElementById("payment_button");
+
+                status.classList.remove("hidden", "bg-green-100", "text-green-700", "bg-red-100", "text-red-700");
+
+                if (distanceKm <= deliveryRadiusKm) {
+                    status.textContent = `Serviceable: You are ${distanceKm.toFixed(1)} km from Gachibowli.`;
+                    status.classList.add("bg-green-100", "text-green-700");
+                    paymentButton.disabled = false;
+                    paymentButton.classList.remove("bg-gray-400", "cursor-not-allowed");
+                    paymentButton.classList.add("bg-green-600", "hover:bg-green-700");
+                } else {
+                    status.textContent = `Unserviceable: You are ${distanceKm.toFixed(1)} km away. We deliver only within ${deliveryRadiusKm} km from Gachibowli.`;
+                    status.classList.add("bg-red-100", "text-red-700");
+                    paymentButton.disabled = true;
+                    paymentButton.classList.remove("bg-green-600", "hover:bg-green-700");
+                    paymentButton.classList.add("bg-gray-400", "cursor-not-allowed");
+                }
+            }, function() {
+                alert("Please allow location access to check delivery availability.");
+            });
+        }
+    </script>
+</body>
+</html>

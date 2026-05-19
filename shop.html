@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bite A Fruit Shop</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gradient-to-r from-green-100 to-orange-100 min-h-screen p-6">
+    <header class="max-w-6xl mx-auto mb-8 text-center">
+        <h1 class="text-4xl md:text-5xl font-extrabold text-green-700 mb-3">
+            Bite A Fruit Bowls
+        </h1>
+        <p class="text-gray-700 text-lg">
+            Eat Fresh. Stay Fit. Feel Great.
+        </p>
+        <p class="text-green-700 font-extrabold mt-2">
+            biteafruit.in
+        </p>
+        <a href="/policies" class="inline-block text-green-700 underline font-bold mt-2">
+            Contact, Policies And Pricing
+        </a>
+
+        <div class="mt-5 flex flex-col sm:flex-row justify-center items-center gap-3">
+            {% if username %}
+            <p class="text-green-700 font-bold">
+                Welcome {{ username }}
+            </p>
+            {% endif %}
+
+            {% if cart %}
+            <a href="/checkout" class="bg-white text-green-700 border border-green-200 px-5 py-3 rounded-xl font-bold shadow">
+                View Cart - Rs. {{ total }}
+            </a>
+            {% endif %}
+        </div>
+    </header>
+
+    {% if delivery_error %}
+    <div class="max-w-4xl mx-auto bg-red-100 border border-red-300 text-red-700 p-4 rounded-xl mb-8 text-center font-bold">
+        {{ delivery_error }}
+    </div>
+    {% endif %}
+
+    {% if payment_error %}
+    <div class="max-w-4xl mx-auto bg-red-100 border border-red-300 text-red-700 p-4 rounded-xl mb-8 text-center font-bold">
+        {{ payment_error }}
+    </div>
+    {% endif %}
+
+    <main class="max-w-6xl mx-auto">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {% for product in products %}
+            <section class="bg-white rounded-2xl shadow-xl overflow-hidden hover:-translate-y-1 transition">
+                <img src="{{ product.image }}" class="w-full h-52 object-cover" alt="{{ product.name }}">
+
+                <div class="p-6 text-center">
+                    <h2 class="text-2xl font-bold mb-3">
+                        {{ product.name }}
+                    </h2>
+
+                    <ul class="text-gray-600 mb-5 space-y-1">
+                        {% for feature in product.features %}
+                        <li>{{ feature }}</li>
+                        {% endfor %}
+                    </ul>
+
+                    <form action="/add-to-cart" method="post">
+                        <select
+                            name="plan_data"
+                            class="border p-3 rounded-xl w-full mb-4 text-center"
+                            required
+                        >
+                            {% for plan in product.plans %}
+                            <option value="{{ product.name }}|{{ plan.name }}|{{ plan.price }}">
+                                {{ plan.name }} - Rs. {{ plan.price }}
+                            </option>
+                            {% endfor %}
+                        </select>
+
+                        <input
+                            type="number"
+                            name="quantity"
+                            value="1"
+                            min="1"
+                            class="border p-3 rounded-xl w-full mb-4 text-center"
+                        >
+
+                        <button class="bg-green-600 hover:bg-green-700 text-white px-5 py-3 rounded-xl w-full font-bold">
+                            Add Item
+                        </button>
+                    </form>
+                </div>
+            </section>
+            {% endfor %}
+        </div>
+    </main>
+</body>
+</html>
